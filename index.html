@@ -187,7 +187,7 @@ font:600 clamp(15px,min(3.8vw,5vh),23px)/1 Oswald,sans-serif;color:#fde9c8;lette
 <script>
 {
 /* ---- réglages faciles ---- */
-const VOL={ambiance:.55,rideau:1,flash:1};      // volumes (0 à 1)
+const VOL={ambiance:.28,rideau:1,flash:1};      // volumes (0 à 1)
 const FX={grain:.12,flicker:.035,weave:.6,scratch:.06,dust:.35};  // intensité du filtre projecteur
 
 const SLIDES=[
@@ -374,7 +374,10 @@ const puffImg=(()=>{ const c=document.createElement('canvas'); c.width=c.height=
     x.fillStyle=g; x.beginPath(); x.arc(cx,cy,r,0,7); x.fill(); }
   return c; })();
 const SMOKE={burst:34,spread:64,peak:1,duration:2.6};   // réglages de la fumée
+/* flash + fumée + son : une seule fois par visite */
+let flashDone=false; try{ flashDone=sessionStorage.getItem('pb-flash')==='1'; }catch(e){}
 function magnesium(){
+  if(flashDone) return; flashDone=true; try{ sessionStorage.setItem('pb-flash','1'); }catch(e){}
   if(soundOn) play('flash',VOL.flash); duck();
   flash.animate([{opacity:0},{opacity:.92,offset:.07},{opacity:.25,offset:.35},{opacity:0}],{duration:reduce?250:700,easing:'ease-out'});
   if(reduce) return;
