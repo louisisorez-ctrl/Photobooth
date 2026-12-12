@@ -1,6 +1,6 @@
 // Le Photobooth : mise en cache pour l'ouvrir même sans réseau (salons, mariages…)
 // Après une modification du site, changer le numéro de version ci-dessous.
-const VERSION='photobooth-v2';
+const VERSION='photobooth-v3';
 const FILES=[
 "./",
 "index.html",
