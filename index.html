@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Photobooth — la séance</title>
+<meta name="description" content="Location de borne photo rétro pour vos événements : la séance commence ici.">
+<meta property="og:title" content="Le Photobooth — la séance">
+<meta property="og:image" content="slides/slide-01-1280.webp">
+<style>
+@font-face{font-family:Eczar;font-weight:800;font-display:swap;src:url(fonts/eczar-800.woff2) format('woff2')}
+@font-face{font-family:Oswald;font-weight:500;font-display:swap;src:url(fonts/oswald-500.woff2) format('woff2')}
+@font-face{font-family:Oswald;font-weight:600;font-display:swap;src:url(fonts/oswald-600.woff2) format('woff2')}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#120a05">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Photobooth">
+<style>
+:root{color-scheme:dark;--night:#120a05;--gold:#e19a1b;--gold2:#9b6a1f;--cream:#f3e3c3;--ink:#151004;--brick:#962205;--mustard:#e19a1b;
+--sw:100vw;--sh:56.25vw;--top:0px;--dh:100vh;--gut:0px;--val:0px;--bar:0px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--cream);font:500 16px/1.4 Oswald,"Arial Narrow",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* titres façon plaquette : serif à empattements en pointe, resserrée */
+.ttl{display:flex;justify-content:center;white-space:nowrap}
+.ttl>span{flex:none;display:inline-block;font:800 1em/1 Eczar,Georgia,serif;letter-spacing:.015em;transform:scaleX(.7);text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+background:radial-gradient(ellipse 70% 60% at 50% 48%,#3a2410 0,#1a0f07 55%,#0c0603 100%)}
+.deck{position:absolute;left:0;right:0;top:var(--top);height:var(--dh);display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;outline:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center}
+.frame{position:relative;width:var(--sw);height:var(--sh);transform:translate(var(--wx,0),var(--wy,0));box-shadow:0 0 0 1px #000,0 14px 40px rgba(0,0,0,.65)}
+.frame img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
+.contact{position:absolute;display:block;border-radius:6px}
+.contact:hover,.contact:focus-visible{background:rgba(225,154,27,.16)}
+</style>
+<div id="stage">
+  <div class="deck" id="deck" tabindex="0" aria-roledescription="diaporama" aria-label="Plaquette Le Photobooth"></div>
+
+<style>
+.valance{position:absolute;left:0;right:0;top:0;height:var(--val);z-index:6;pointer-events:none;
+background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 60%),repeating-linear-gradient(90deg,#5a0909 0,#8a1412 22px,#b5261d 34px,#7a0f0e 46px,#5a0909 56px)}
+.valance::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;background:radial-gradient(circle at 50% 0,#8a1412 0 52%,var(--gold) 53% 62%,transparent 64%) 0 0/48px 24px repeat-x}
+.valance[data-off]{display:none}
+.drape{position:absolute;top:0;bottom:0;width:var(--gut);z-index:3;pointer-events:none;
+background:linear-gradient(180deg,rgba(0,0,0,.4),transparent 25%,transparent 70%,rgba(0,0,0,.55)),repeating-linear-gradient(90deg,#4a0707 0,#7d1010 18px,#b3231b 30px,#d03a2a 34px,#9e1915 40px,#5e0a0a 54px,#4a0707 60px)}
+.drape.l{left:0;box-shadow:inset -22px 0 30px rgba(0,0,0,.6)}
+.drape.r{right:0;box-shadow:inset 22px 0 30px rgba(0,0,0,.6)}
+</style>
+  <div class="drape l" aria-hidden="true"></div><div class="drape r" aria-hidden="true"></div>
+  <div class="valance" id="valance" aria-hidden="true"></div>
+
+<style>
+.fx{position:absolute;inset:0;pointer-events:none;z-index:4}
+#grain{width:100%;height:100%;mix-blend-mode:overlay}
+#dust{width:100%;height:100%}
+#vig{background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(25,12,2,.28) 100%)}
+#tint{background:rgba(120,72,20,.05);mix-blend-mode:multiply}
+#flick,#cut{background:#000;opacity:0}
+#flash{background:#fff8e6;opacity:0;z-index:7}
+#smoke{z-index:7;width:100%;height:100%}
+#beam{opacity:0;background:radial-gradient(ellipse 60% 85% at 50% -8%,rgba(255,236,190,.38),transparent 70%)}
+</style>
+  <canvas class="fx" id="grain" width="192" height="108" aria-hidden="true"></canvas>
+  <canvas class="fx" id="dust" aria-hidden="true"></canvas>
+  <div class="fx" id="tint"></div><div class="fx" id="vig"></div><div class="fx" id="flick"></div>
+  <div class="fx" id="beam"></div><div class="fx" id="cut"></div>
+  <div class="fx" id="flash"></div><canvas class="fx" id="smoke" aria-hidden="true"></canvas>
+
+<style>
+.ctrl{position:absolute;z-index:8;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .6s;cursor:default}
+.live .ctrl{opacity:1}
+#bar{left:0;right:0;bottom:0;height:calc(var(--bar) + env(safe-area-inset-bottom));gap:clamp(4px,2vw,16px);padding:0 10px env(safe-area-inset-bottom);
+background:linear-gradient(180deg,#24160b,#120a05);border-top:2px solid var(--gold2)}
+#gl,#gr{top:0;bottom:0;width:var(--gut);flex-direction:column;gap:6px;padding:10px 0}
+#gl{left:0;padding-left:env(safe-area-inset-left)}#gr{right:0;padding-right:env(safe-area-inset-right)}
+.ctrl .push{flex:1}
+.btn{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;color:var(--gold);background:rgba(18,10,5,.55)}
+#bar .btn{background:none}
+.btn:hover{background:rgba(225,154,27,.16)}
+.btn svg{width:26px;height:26px}
+.btn.big{width:52px;height:52px}
+.btn.big svg{width:32px;height:32px}
+.count{font:600 clamp(15px,2.4vw,18px)/1 Oswald,sans-serif;color:var(--cream);min-width:3.4em;text-align:center;letter-spacing:.06em;text-shadow:0 1px 3px #000}
+.sound[aria-pressed="false"] .wave{display:none}
+.sound[aria-pressed="true"] .mute{display:none}
+</style>
+  <div class="ctrl" id="bar" role="toolbar" aria-label="Navigation"></div>
+  <div class="ctrl" id="gl" hidden></div><div class="ctrl" id="gr" hidden></div>
+  <div hidden id="parts">
+    <button class="btn" id="prev" aria-label="Slide précédente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 4.5 7 12l8.5 7.5z"/></svg></button>
+    <span class="count" id="count" aria-live="polite">1 / 8</span>
+    <button class="btn" id="next" aria-label="Slide suivante"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 4.5 17 12l-8.5 7.5z"/></svg></button>
+    <button class="btn sound" id="sound" aria-pressed="true" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <button class="btn" id="full" aria-label="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+
+<style>
+.swipe{display:none;position:absolute;left:0;right:0;z-index:5;text-align:center;pointer-events:none}
+.swipe{top:calc(var(--top) + var(--dh) + 4vw);font:500 15px/1.3 Oswald,sans-serif;color:var(--cream);opacity:.65;letter-spacing:.04em;text-transform:uppercase}
+.portrait.live .swipe{display:block}
+#hint{position:absolute;left:50%;bottom:calc(var(--bar) + 14px);transform:translateX(-50%);z-index:9;background:rgba(18,10,5,.92);border:1px solid var(--gold2);border-radius:10px;padding:10px 16px;font:500 15px/1.35 Oswald,sans-serif;color:var(--cream);text-align:center;opacity:0;transition:opacity .5s;pointer-events:none;width:max-content;max-width:90vw}
+#hint.on{opacity:1}
+</style>
+  <div class="swipe" aria-hidden="true">Touchez à droite ou à gauche pour tourner les pages</div>
+  <div id="hint" role="status">Tournez votre téléphone pour voir les affiches en grand</div>
+</div>
+
+<style>
+#intro{position:fixed;inset:0;z-index:20;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cur{position:absolute;top:0;bottom:0;width:51vw;transition:transform 2.3s cubic-bezier(.66,0,.3,1);
+background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 20%,transparent 72%,rgba(0,0,0,.55)),repeating-linear-gradient(90deg,#4a0707 0,#7d1010 2.3vw,#b3231b 3.7vw,#d23b2b 4.2vw,#a11a15 4.9vw,#640b0b 6.5vw,#4a0707 7.2vw)}
+.cur::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:repeating-linear-gradient(90deg,#f0c35a 0 3px,#a8741f 3px 6px);border-top:3px solid #c48e2c}
+.cur.l{left:0;box-shadow:inset -40px 0 50px rgba(0,0,0,.55)}
+.cur.r{right:0;box-shadow:inset 40px 0 50px rgba(0,0,0,.55)}
+#intro .top{position:absolute;left:0;right:0;top:0;height:clamp(30px,8vh,84px);z-index:2;
+background:linear-gradient(180deg,rgba(0,0,0,.4),transparent),repeating-linear-gradient(90deg,#5a0909 0,#8a1412 22px,#b5261d 34px,#7a0f0e 46px,#5a0909 56px);box-shadow:0 6px 18px rgba(0,0,0,.6)}
+#intro .top::after{content:"";position:absolute;left:0;right:0;top:100%;height:18px;background:radial-gradient(circle at 50% 0,#8a1412 0 52%,var(--gold) 53% 62%,transparent 64%) 0 0/60px 30px repeat-x}
+.open .cur.l{transform:translateX(-102%)}
+.open .cur.r{transform:translateX(102%)}
+.open .sign{opacity:0;transform:translate(-50%,-50%) scale(.92)}
+.open .top{transition:transform 1.6s 1.2s ease-in;transform:translateY(-110%)}
+
+/* carton façon plaquette : papier crème, encre, ruban moutarde */
+.sign{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);z-index:3;width:min(88vw,600px,150vh);
+padding:clamp(14px,4vh,30px) clamp(16px,4vw,34px) clamp(16px,4.5vh,34px);text-align:center;color:var(--ink);
+background:radial-gradient(ellipse at 50% 40%,#fbf0d6 0,#f3e3c3 55%,#e5cc9c 100%);border-radius:8px;
+box-shadow:inset 0 0 0 4px var(--ink),inset 0 0 0 9px #f3e3c3,inset 0 0 0 11px var(--ink),inset 0 0 26px 8px rgba(146,62,10,.35),0 0 0 3px #7a3c10,0 22px 60px rgba(0,0,0,.75);
+transition:opacity .5s,transform .5s}
+.sign .over{margin:0;font:600 clamp(14px,min(3.4vw,4.6vh),21px)/1 Oswald,sans-serif;color:var(--brick);letter-spacing:.06em;text-transform:uppercase}
+.sign .ttl{font-size:clamp(34px,min(11.5vw,14vh),80px);line-height:.95}
+.sign .t1{margin-top:clamp(4px,1.6vh,12px);transform:rotate(-4deg)}
+.sign .t2{transform:rotate(-4deg);margin-top:-.02em}
+.swoosh{display:block;width:78%;height:auto;margin:clamp(2px,1vh,8px) auto 0;color:var(--ink)}
+.ribbon{position:relative;display:inline-block;margin-top:clamp(8px,2.4vh,18px);padding:.5em 2.3em .5em;transform:rotate(-2.5deg);
+font:600 clamp(15px,min(3.8vw,5vh),23px)/1 Oswald,sans-serif;color:#fde9c8;letter-spacing:.03em;text-transform:uppercase;text-shadow:0 1px 0 rgba(90,40,0,.5);animation:pulse 1.6s ease-in-out infinite}
+.ribbon svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
+.ribbon{isolation:isolate}
+.skip{position:absolute;right:12px;bottom:12px;z-index:3;padding:10px 14px;font:500 15px/1 Oswald,sans-serif;color:var(--cream);opacity:.8;text-decoration:underline;letter-spacing:.03em}
+@keyframes pulse{50%{transform:rotate(-2.5deg) scale(1.06)}}
+</style>
+<div id="intro" role="button" tabindex="0" aria-label="Touchez pour lever le rideau">
+  <div class="cur l"></div><div class="cur r"></div><div class="top"></div>
+  <div class="sign">
+    <p class="over">Mesdames et messieurs…</p>
+    <div class="ttl t1"><span>La séance</span></div>
+    <div class="ttl t2"><span>va commencer</span></div>
+    <svg class="swoosh" viewBox="0 0 400 34" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" d="M6 22c60-10 160-15 250-12 46 2 88 5 118 1 10-1 15-7 11-12-3-3-9-2-9 3 0 3 3 4 5 3-2 4-7 6-12 6-28 3-70 0-114-2C164 6 70 11 6 22z"/></svg>
+    <span class="ribbon">Touchez pour lever le rideau<svg viewBox="0 0 300 50" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8h30V2h236v6h30l-14 21 14 21h-30v-6H32v6H2l14-21z" fill="#e19a1b" stroke="#151004" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="M32 8v36M268 8v36" stroke="#151004" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".55"/></svg></span>
+  </div>
+  <button class="skip" id="skip">Passer l'intro</button>
+</div>
+
+<script>
+{
+/* ---- réglages faciles ---- */
+const VOL={ambiance:.55,rideau:1,flash:1};      // volumes (0 à 1)
+const FX={grain:.12,flicker:.035,weave:.6,scratch:.06,dust:.35};  // intensité du filtre projecteur
+
+const SLIDES=[
+ {id:'couverture',t:'Le Photobooth',alt:"Le Photobooth — Souriez, c'est dans la boîte ! Location de borne photo pour vos événements. La mascotte, une borne photo en bois, salue."},
+ {id:'seance',t:'La séance',alt:"Entrez dans la séance ! Une borne photo en bois faite main au charme rétro. Transforme chaque invité en vedette. Parfaite pour mariages, anniversaires, soirées d'entreprise et salons. Vos invités repartent avec leurs souvenirs imprimés."},
+ {id:'formats',t:'Les formats',alt:"Les formats au programme : 10 × 15, marque-page (2 ou 3 photos) et photo horizontale. D'autres formats sont disponibles si besoin : GIF animé, vidéo, filtre IA et boomerang."},
+ {id:'atouts',t:'Les atouts',alt:"Les atouts de la borne. Qualité : des portraits nets et lumineux. Rapidité : impression rapide, photo en main en quelques secondes. Autonomie : des centaines de tirages sans interruption. Élégance : un bel objet en bois qui sublime votre événement."},
+ {id:'fonctionnement',t:'Comment ça marche',alt:"Comment ça marche ? 1. Je sélectionne mon format et on prend la pose. 2. Clic ! La borne déclenche. 3. La photo s'imprime en un instant. 4. Vos invités repartent avec leur souvenir."},
+ {id:'tarifs',t:'Les tarifs',alt:"Les tarifs, au guichet : formule photobooth, les 400 photos, 460 € HT. Option accessoires, 35 € HT. Animation ou décor de fond, sur devis."},
+ {id:'reserver',t:'Réservez',alt:"Réservez votre séance ! Votre prochain souvenir commence ici. Téléphone : 07 57 58 73 77. Email : photoevent76@gmail.com."},
+ {id:'logo',t:"L'Anime",alt:"Logo L'Anime : la mascotte borne photo tient une bande de photos et lève le pouce."}
+];
+const FORMATS=2, LAMP={x:.252,y:.467};
+const CONTACTS=[{href:'tel:+33757587377',l:'Appeler le 07 57 58 73 77',x:13.5,y:68.4,w:27,h:4.9},
+                {href:'mailto:photoevent76@gmail.com',l:'Écrire à photoevent76@gmail.com',x:13.5,y:73.9,w:34.5,h:4.9}];
+
+const $=s=>document.querySelector(s);
+const deck=$('#deck'), body=document.body, root=document.documentElement;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+deck.innerHTML=SLIDES.map((s,i)=>{
+  const n=String(i+1).padStart(2,'0');
+  const links=i===6?CONTACTS.map(c=>`<a class="contact" href="${c.href}" aria-label="${c.l}" style="left:${c.x}%;top:${c.y}%;width:${c.w}%;height:${c.h}%"></a>`).join(''):'';
+  return `<section class="slide" id="${s.id}" aria-roledescription="slide" aria-label="${i+1} sur 8 : ${s.t}">
+    <div class="frame"><img src="slides/slide-${n}-1280.webp" srcset="slides/slide-${n}-1280.webp 1280w, slides/slide-${n}.webp 1920w" sizes="100vw" alt="${s.alt}" ${i<2?'':'loading="lazy"'} decoding="async">${links}</div></section>`}).join('');
+const slides=[...deck.children];
+
+/* ---------- mise en page : l'affiche la plus grande possible ---------- */
+const P={prev:$('#prev'),count:$('#count'),next:$('#next'),sound:$('#sound'),full:$('#full')};
+const bar=$('#bar'), gl=$('#gl'), gr=$('#gr'), val=$('#valance');
+function push(){const d=document.createElement('div');d.className='push';return d}
+let mode='';
+function layout(){
+  const W=innerWidth, H=innerHeight, R=16/9, BAR=54, GUT=60;
+  let sw,sh,top,dh,gut,valH=0,barH=0,m;
+  if(W/H>R && (W-H*R)/2>=GUT){            // paysage large (téléphone couché) : pleine hauteur, commandes sur les côtés
+    m='side'; sh=H; sw=H*R; top=0; dh=H; gut=(W-sw)/2;
+  }else if(H-W/R>=BAR){                     // portrait ou écran haut : pleine largeur, barre en dessous
+    m='bottom'; sw=W; sh=W/R; barH=BAR; const free=H-barH-sh;
+    valH=free>=70?Math.min(46,free*.18):0;
+    top=valH+Math.max(0,(free-valH)/2); if(H>W) top=valH+Math.max(0,(free-valH)*.42);
+    dh=sh; gut=0;
+  }else{                                    // écran 16:9 (ordinateur en plein écran)
+    m='bottom'; barH=BAR; sh=H-barH; sw=sh*R; if(sw>W){sw=W;sh=W/R} top=(H-barH-sh)/2; dh=sh; gut=Math.max(0,(W-sw)/2);
+  }
+  const s=root.style;
+  s.setProperty('--sw',sw+'px'); s.setProperty('--sh',sh+'px'); s.setProperty('--top',top+'px'); s.setProperty('--dh',dh+'px');
+  s.setProperty('--gut',gut+'px'); s.setProperty('--val',valH+'px'); s.setProperty('--bar',barH+'px');
+  val.toggleAttribute('data-off',!valH);
+  body.classList.toggle('portrait',H>W);
+  if(m!==mode){ mode=m;
+    if(m==='side'){ bar.hidden=true; gl.hidden=gr.hidden=false;
+      gl.replaceChildren(push(),P.prev,push(),P.count); gr.replaceChildren(P.full,push(),P.next,push(),P.sound);
+      P.prev.classList.add('big'); P.next.classList.add('big');
+    }else{ bar.hidden=false; gl.hidden=gr.hidden=true;
+      bar.replaceChildren(P.prev,P.count,P.next,P.sound,P.full); P.prev.classList.remove('big'); P.next.classList.remove('big'); }
+  }
+}
+layout();
+addEventListener('resize',()=>{layout();goTo(cur,true)});
+
+/* ---------- son ---------- */
+const files={ambiance:'audio/projecteur_ambiance.mp3',rideau:'audio/rideau.mp3',flash:'audio/flash_magnesium.mp3',silence:'audio/silence.mp3'};
+let quiet=null, ctx=null, master=null, ambGain=null, ambSrc=null, bufs={}, soundOn=store.get('pb-son')!=='off', unlocked=false;
+const sbtn=P.sound; sbtn.setAttribute('aria-pressed',soundOn);
+try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  ctx=new AC();
+  const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-10; comp.ratio.value=4; comp.connect(ctx.destination);
+  master=ctx.createGain(); master.gain.value=soundOn?1:0; master.connect(comp);
+  ambGain=ctx.createGain(); ambGain.gain.value=0; ambGain.connect(master);
+}catch(e){ctx=null}
+const ready={};
+for(const k of ['ambiance','rideau','flash']) ready[k]=fetch(files[k]).then(r=>{if(!r.ok) throw 0; return r.arrayBuffer()})
+  .then(b=>ctx?new Promise((ok,ko)=>ctx.decodeAudioData(b,ok,ko)):null).then(b=>{bufs[k]=b;return b}).catch(()=>null);
+const html={};                                  // secours si Web Audio n'est pas disponible
+function fallback(k,vol,loop){ try{ const a=html[k]||(html[k]=new Audio(files[k])); a.loop=!!loop; a.volume=soundOn?vol:0; a.currentTime=0; a.play().catch(()=>{}); }catch(e){} }
+function unlock(){                               // appelé dans le geste de l'utilisateur
+  if(unlocked) return; unlocked=true;
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  /* iPhone : une boucle de silence en lecture « média » évite que le bouton silencieux coupe les bruitages */
+  try{ quiet=new Audio(files.silence); quiet.loop=true; quiet.setAttribute('playsinline',''); quiet.setAttribute('x-webkit-airplay','deny'); if(soundOn) quiet.play().catch(()=>{}); }catch(e){}
+  if(!ctx) return;
+  try{ ctx.resume(); const b=ctx.createBuffer(1,1,22050), s=ctx.createBufferSource(); s.buffer=b; s.connect(ctx.destination); s.start(0); }catch(e){}
+}
+function play(k,vol){
+  if(!ctx){ fallback(k,vol); return; }
+  const go=b=>{ if(!b) return; const s=ctx.createBufferSource(), g=ctx.createGain(); g.gain.value=vol; s.buffer=b; s.connect(g).connect(master); s.start(); };
+  bufs[k]?go(bufs[k]):ready[k].then(go);
+}
+function startAmbience(){
+  if(!ctx){ fallback('ambiance',VOL.ambiance*.6,true); return; }
+  if(ambSrc) return;
+  ready.ambiance.then(b=>{ if(!b||ambSrc) return; ambSrc=ctx.createBufferSource(); ambSrc.buffer=b; ambSrc.loop=true; ambSrc.connect(ambGain); ambSrc.start();
+    ambGain.gain.setTargetAtTime(VOL.ambiance,ctx.currentTime,.8); });
+}
+function duck(){ if(!ctx) return; const t=ctx.currentTime; ambGain.gain.cancelScheduledValues(t); ambGain.gain.setTargetAtTime(VOL.ambiance*.3,t,.04); ambGain.gain.setTargetAtTime(VOL.ambiance,t+1.2,.4); }
+sbtn.addEventListener('click',e=>{
+  e.stopPropagation(); unlock();
+  soundOn=!soundOn; sbtn.setAttribute('aria-pressed',soundOn); store.set('pb-son',soundOn?'on':'off');
+  if(quiet){ try{ soundOn?quiet.play().catch(()=>{}):quiet.pause(); }catch(e){} }
+  if(ctx){ try{ctx.resume()}catch(e){} master.gain.setTargetAtTime(soundOn?1:0,ctx.currentTime,.08); if(soundOn) startAmbience(); }
+  else for(const k in html) html[k].volume=soundOn?(k==='ambiance'?VOL.ambiance*.6:1):0;
+  if(soundOn&&!ctx&&!html.ambiance) startAmbience();
+});
+document.addEventListener('visibilitychange',()=>{ if(!unlocked) return; try{ if(document.hidden){ ctx&&ctx.suspend(); quiet&&quiet.pause(); } else if(soundOn){ ctx&&ctx.resume(); quiet&&quiet.play().catch(()=>{}); } }catch(e){} });
+
+/* ---------- navigation ---------- */
+let cur=0, started=false, finished=false, introTimer=0;
+function goTo(i,instant){ i=Math.max(0,Math.min(slides.length-1,i)); deck.scrollTo({left:i*deck.clientWidth,behavior:(instant||reduce)?'auto':'smooth'}); }
+P.prev.addEventListener('click',e=>{e.stopPropagation();goTo(cur-1)});
+P.next.addEventListener('click',e=>{e.stopPropagation();goTo(cur+1)});
+P.full.addEventListener('click',async e=>{ e.stopPropagation(); try{ document.fullscreenElement?await document.exitFullscreen():await root.requestFullscreen(); }catch(err){ P.full.hidden=true; } });
+if(!document.fullscreenEnabled) P.full.hidden=true;
+$('#bar').addEventListener('click',e=>e.stopPropagation());
+/* toucher à gauche = slide précédente, à droite = slide suivante (partout sur l'écran) */
+$('#stage').addEventListener('click',e=>{
+  if(!finished||e.target.closest('a,button,.ctrl')) return;
+  unlock(); goTo(e.clientX<innerWidth/2?cur-1:cur+1);
+});
+document.addEventListener('keydown',e=>{
+  if(!started){ if(e.key==='Enter'||e.key===' '){e.preventDefault();unlock();openCurtain(true)} return; }
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();goTo(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();goTo(cur-1)}
+  else if(e.key==='Home'){goTo(0)} else if(e.key==='End'){goTo(slides.length-1)}
+});
+let wheelT=0;
+deck.addEventListener('wheel',e=>{ if(Math.abs(e.deltaY)<Math.abs(e.deltaX)) return; e.preventDefault(); const n=Date.now(); if(n-wheelT<650||Math.abs(e.deltaY)<12) return; wheelT=n; goTo(cur+(e.deltaY>0?1:-1)); },{passive:false});
+addEventListener('hashchange',()=>{ const i=SLIDES.findIndex(s=>s.id===location.hash.slice(1)); if(i>=0&&i!==cur) goTo(i); });
+
+const seen=new IntersectionObserver(es=>{ for(const e of es) if(e.isIntersecting){ const i=slides.indexOf(e.target); if(i!==cur) changed(i); } },{root:deck,threshold:.6});
+slides.forEach(s=>seen.observe(s));
+function changed(i){
+  const prev=cur; cur=i;
+  P.count.textContent=`${i+1} / ${slides.length}`;
+  P.prev.style.visibility=i?'':'hidden'; P.next.style.visibility=i<slides.length-1?'':'hidden';
+  try{ history.replaceState(null,'','#'+SLIDES[i].id) }catch(e){}
+  [i+1,i-1].forEach(k=>{ const im=slides[k]?.querySelector('img'); if(im) im.loading='eager'; });
+  if(!finished||prev===i) return;
+  stopSmoke(); cutFx();
+  if(i===FORMATS) magnesium();
+}
+P.prev.style.visibility='hidden';
+
+/* ---------- effets ---------- */
+const cut=$('#cut'), flash=$('#flash');
+function cutFx(){
+  if(reduce) return;
+  cut.animate([{opacity:.6},{opacity:.12},{opacity:.4},{opacity:0}],{duration:300,easing:'steps(4,end)'});
+  slides[cur].querySelector('.frame').animate([{translate:'0 -5px'},{translate:'0 3px'},{translate:'0 0'}],{duration:220,easing:'steps(3,end)'});
+}
+const sm=$('#smoke'), sc=sm.getContext('2d'); let puffs=[], haze=null, smokeRaf=0;
+function sizeCanvas(c,scale){ c.width=Math.round(innerWidth*scale); c.height=Math.round(innerHeight*scale); }
+/* une bouffée de fumée « cotonneuse » dessinée une fois, réutilisée pour toutes les particules */
+const puffImg=(()=>{ const c=document.createElement('canvas'); c.width=c.height=160; const x=c.getContext('2d');
+  for(let i=0;i<16;i++){ const r=22+Math.random()*34, a=Math.random()*6.28, d=Math.random()*38, cx=80+Math.cos(a)*d, cy=80+Math.sin(a)*d;
+    const g=x.createRadialGradient(cx,cy,0,cx,cy,r); g.addColorStop(0,'rgba(242,236,226,.46)'); g.addColorStop(.6,'rgba(236,229,218,.2)'); g.addColorStop(1,'rgba(236,229,218,0)');
+    x.fillStyle=g; x.beginPath(); x.arc(cx,cy,r,0,7); x.fill(); }
+  return c; })();
+const SMOKE={burst:34,spread:64,peak:1,duration:2.6};   // réglages de la fumée
+function magnesium(){
+  if(soundOn) play('flash',VOL.flash); duck();
+  flash.animate([{opacity:0},{opacity:.92,offset:.07},{opacity:.25,offset:.35},{opacity:0}],{duration:reduce?250:700,easing:'ease-out'});
+  if(reduce) return;
+  sizeCanvas(sm,.5);
+  /* position finale de l'affiche (même si le défilement n'est pas encore terminé) */
+  const r=slides[cur].querySelector('.frame').getBoundingClientRect(), shift=slides[cur].getBoundingClientRect().left-deck.getBoundingClientRect().left, k=r.width/1920*.5;
+  const fx=(r.left-shift)*.5, fy=r.top*.5, fw=r.width*.5, fh=r.height*.5;
+  const ox=fx+fw*LAMP.x, oy=fy+fh*LAMP.y, rnd=(a,b)=>a+Math.random()*(b-a);
+  puffs=[];
+  /* 1. le nuage qui jaillit de la lampe */
+  for(let i=0;i<SMOKE.burst;i++){ const ang=rnd(-2.1,.5), sp=rnd(160,480)*k;
+    puffs.push({x:ox+rnd(-30,30)*k,y:oy+rnd(-25,25)*k,vx:Math.cos(ang)*sp+140*k,vy:Math.sin(ang)*sp-40*k,drag:rnd(.9,1.6),
+      r:rnd(50,90)*k,g:rnd(260,520)*k,life:rnd(1.4,2.2),t:-rnd(0,.15),a:rnd(.6,1),rot:rnd(0,6.28),spin:rnd(-.4,.4)}); }
+  /* 2. la fumée qui envahit toute l'affiche, de la lampe vers la droite */
+  for(let i=0;i<SMOKE.spread;i++){ const u=Math.random(), px=fx+fw*(LAMP.x*.6+u*(1.02-LAMP.x*.6)), py=fy+fh*rnd(.02,.98);
+    puffs.push({x:px,y:py,vx:rnd(10,45)*k,vy:-rnd(8,40)*k,drag:.4,r:rnd(90,160)*k,g:rnd(160,300)*k,life:rnd(1.3,2.0),t:-(.05+u*.4+rnd(0,.15)),a:rnd(.6,1),rot:rnd(0,6.28),spin:rnd(-.2,.2)}); }
+  haze={x:fx,y:fy,w:fw,h:fh,t:0};
+  let last=performance.now(); cancelAnimationFrame(smokeRaf);
+  const step=now=>{ const dt=Math.min(.05,(now-last)/1000); last=now; sc.clearRect(0,0,sm.width,sm.height); let alive=0;
+    /* voile léger sur toute l'affiche */
+    haze.t+=dt; const ht=haze.t/SMOKE.duration;
+    if(ht<1){ alive++; const ha=.3*SMOKE.peak*Math.min(1,haze.t/.45)*Math.max(0,1-Math.max(0,ht-.3)/.7);
+      sc.fillStyle=`rgba(236,229,218,${ha})`; sc.fillRect(haze.x,haze.y,haze.w,haze.h); }
+    for(const p of puffs){ p.t+=dt; if(p.t<0){ alive++; continue; } if(p.t>p.life) continue; alive++;
+      const u=p.t/p.life, f=Math.exp(-p.drag*dt*1.6); p.vx*=f; p.vy*=f; p.vy-=6*k*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot+=p.spin*dt;
+      const rad=p.r+p.g*(1-Math.pow(1-u,2.2)), al=SMOKE.peak*p.a*Math.min(1,p.t*5)*Math.pow(1-u,1.2);
+      sc.save(); sc.globalAlpha=al; sc.translate(p.x,p.y); sc.rotate(p.rot); sc.drawImage(puffImg,-rad,-rad,rad*2,rad*2); sc.restore(); }
+    if(alive) smokeRaf=requestAnimationFrame(step); else sc.clearRect(0,0,sm.width,sm.height); };
+  smokeRaf=requestAnimationFrame(step);
+}
+function stopSmoke(){ cancelAnimationFrame(smokeRaf); puffs=[]; sc.clearRect(0,0,sm.width,sm.height); }
+
+/* filtre vieux projecteur : grain, scintillement, rayures, poussières, léger tremblement */
+const gc=$('#grain'), g2=gc.getContext('2d'), frames=[];
+for(let f=0;f<6;f++){ const c=document.createElement('canvas'); c.width=192; c.height=108; const x=c.getContext('2d'), d=x.createImageData(192,108);
+  for(let p=0;p<d.data.length;p+=4){ const v=128+(Math.random()-.5)*255; d.data[p]=d.data[p+1]=d.data[p+2]=v; d.data[p+3]=255; } x.putImageData(d,0,0); frames.push(c); }
+g2.drawImage(frames[0],0,0); gc.style.opacity=FX.grain;
+const dc=$('#dust'), d2=dc.getContext('2d'), flick=$('#flick'); let marks=[];
+sizeCanvas(dc,.5); addEventListener('resize',()=>sizeCanvas(dc,.5));
+let lastF=0, fr=0;
+function tick(now){
+  requestAnimationFrame(tick);
+  if(now-lastF<41) return; lastF=now; fr++;
+  g2.drawImage(frames[fr%6],(Math.random()*40|0)-20,(Math.random()*24|0)-12); g2.drawImage(frames[(fr+3)%6],0,0,192,108,(Math.random()*40|0)-20,0,192,108);
+  flick.style.opacity=(Math.random()*FX.flicker).toFixed(3);
+  if(fr%3===0) deck.style.cssText=`--wx:${((Math.random()-.5)*FX.weave*2).toFixed(2)}px;--wy:${((Math.random()-.5)*FX.weave*2).toFixed(2)}px`;
+  const W=dc.width,H=dc.height; d2.clearRect(0,0,W,H);
+  if(Math.random()<FX.scratch) marks.push({k:'s',x:Math.random()*W,life:2+Math.random()*5|0,a:.12+Math.random()*.2,light:Math.random()<.6});
+  if(Math.random()<FX.dust) marks.push({k:'d',x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.8,life:1+(Math.random()*2|0),a:.25+Math.random()*.3,hair:Math.random()<.12,ang:Math.random()*6});
+  marks=marks.filter(m=>m.life-->0);
+  for(const m of marks){
+    if(m.k==='s'){ d2.strokeStyle=m.light?`rgba(255,246,225,${m.a})`:`rgba(30,18,8,${m.a})`; d2.lineWidth=.8; d2.beginPath(); d2.moveTo(m.x,0); d2.bezierCurveTo(m.x+2,H*.3,m.x-2,H*.7,m.x+1,H); d2.stroke(); m.x+=(Math.random()-.5)*1.5; }
+    else if(m.hair){ d2.strokeStyle=`rgba(25,15,6,${m.a})`; d2.lineWidth=.7; d2.beginPath(); d2.moveTo(m.x,m.y); d2.quadraticCurveTo(m.x+12*Math.cos(m.ang),m.y+12*Math.sin(m.ang),m.x+18*Math.cos(m.ang+1),m.y+18*Math.sin(m.ang+1)); d2.stroke(); }
+    else { d2.fillStyle=`rgba(25,15,6,${m.a})`; d2.beginPath(); d2.arc(m.x,m.y,m.r,0,7); d2.fill(); }
+  }
+}
+if(!reduce) requestAnimationFrame(tick);
+
+/* ---------- rideau d'ouverture ---------- */
+const intro=$('#intro');
+function openCurtain(animated){
+  if(started){ finishIntro(); return; }
+  started=true;
+  if(soundOn){ if(animated) play('rideau',VOL.rideau); startAmbience(); }
+  const h=SLIDES.findIndex(s=>s.id===location.hash.slice(1)); if(h>0) goTo(h,true);
+  if(!animated||reduce){ finishIntro(); return; }
+  intro.classList.add('open');
+  setTimeout(()=>$('#beam').animate([{opacity:0},{opacity:1},{opacity:0}],{duration:1700,easing:'ease-out'}),900);
+  introTimer=setTimeout(finishIntro,2400);
+}
+function finishIntro(){
+  if(finished) return; finished=true; clearTimeout(introTimer);
+  intro.remove(); body.classList.add('live'); deck.focus({preventScroll:true});
+  if(cur===FORMATS) magnesium();
+  const touch=matchMedia('(pointer: coarse)').matches;
+  if(touch&&innerHeight>innerWidth&&!store.get('pb-hint')){ store.set('pb-hint','1'); const h=$('#hint'); h.classList.add('on'); setTimeout(()=>h.classList.remove('on'),4500); }
+}
+intro.addEventListener('click',e=>{ unlock(); if(e.target.id==='skip'){ e.stopPropagation(); started?finishIntro():openCurtain(false); return; } openCurtain(true); });
+/* application : fonctionne aussi hors connexion une fois ouverte une première fois */
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+}
+</script>
+</body>
+</html>
