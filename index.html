@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le Photobooth — la séance</title>
-<meta name="theme-color" content="#140403">
+<meta name="theme-color" content="#3a0807">
 <meta name="description" content="Location de borne photo rétro pour vos événements : la séance commence ici.">
 <meta property="og:title" content="Le Photobooth — la séance">
 <meta property="og:image" content="slides/slide-01-1280.webp">
@@ -24,7 +24,8 @@
 :root{color-scheme:dark;--night:#120a05;--gold:#e19a1b;--gold2:#9b6a1f;--cream:#f3e3c3;--ink:#151004;--brick:#962205;--mustard:#e19a1b;
 --sw:100vw;--sh:56.25vw;--top:0px;--dh:100vh;--gut:0px;--val:0px;--bar:0px}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#140403;color:var(--cream);font:500 16px/1.4 Oswald,"Arial Narrow",sans-serif}
+html{background:#3a0807 url(img/velours-fond.webp) center top/auto 100% repeat}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--cream);font:500 16px/1.4 Oswald,"Arial Narrow",sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -87,7 +88,7 @@ filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));transition:width .6s}
 .live .ctrl{opacity:1}
 /* la salle : rangées de fauteuils de cinéma, commandes dans une capsule sombre par-dessus */
 .seats{position:absolute;left:0;right:0;bottom:0;height:calc(var(--bar) + env(safe-area-inset-bottom));z-index:7;pointer-events:none;
-background:url(img/sieges.webp) center bottom/auto calc(100% - env(safe-area-inset-bottom)) repeat-x,linear-gradient(transparent calc(100% - env(safe-area-inset-bottom)),#070202 0)}
+background:url(img/sieges.webp) center bottom/auto 100% repeat-x}
 .seats[data-off]{display:none}
 #bar{left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);height:50px;gap:clamp(2px,1.6vw,12px);padding:0 10px;border-radius:25px;
 background:rgba(14,5,4,.78);border:1px solid rgba(225,154,27,.45);box-shadow:0 6px 18px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
