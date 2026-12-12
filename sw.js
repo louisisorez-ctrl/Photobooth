@@ -1,6 +1,6 @@
 // Le Photobooth : mise en cache pour l'ouvrir même sans réseau (salons, mariages…)
 // Après une modification du site, changer le numéro de version ci-dessous.
-const VERSION='photobooth-v6';
+const VERSION='photobooth-v7';
 const FILES=[
 "./",
 "index.html",
@@ -45,7 +45,7 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET') return;
   const url=new URL(e.request.url); if(url.origin!==location.origin) return;
   if(e.request.mode==='navigate'){ // la page : réseau d'abord (pour les mises à jour), sinon la copie
-    e.respondWith(fetch(e.request).then(r=>{ const c=r.clone(); caches.open(VERSION).then(x=>x.put('index.html',c)); return r; }).catch(()=>caches.match('index.html')));
+    e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{ const c=r.clone(); caches.open(VERSION).then(x=>x.put('index.html',c)); return r; }).catch(()=>caches.match('index.html')));
     return; }
   e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||fetch(e.request)));
 });
