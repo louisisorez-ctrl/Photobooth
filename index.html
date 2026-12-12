@@ -113,7 +113,7 @@ background:rgba(14,5,4,.78);border:1px solid rgba(225,154,27,.45);box-shadow:0 6
     <span class="count" id="count" aria-live="polite">1 / 8</span>
     <button class="btn" id="next" aria-label="Slide suivante"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 4.5 17 12l-8.5 7.5z"/></svg></button>
     <button class="btn sound" id="sound" aria-pressed="true" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
-    <button class="btn" id="full" aria-label="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="btn" id="full" aria-label="Plein écran" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
   </div>
 
 <style>
@@ -122,9 +122,22 @@ background:rgba(14,5,4,.78);border:1px solid rgba(225,154,27,.45);box-shadow:0 6
 .portrait.live .swipe{display:block}
 #hint{position:absolute;left:50%;top:calc(var(--top) + var(--dh) + 18px);transform:translateX(-50%);z-index:9;background:rgba(18,10,5,.92);border:1px solid var(--gold2);border-radius:10px;padding:10px 16px;font:500 15px/1.35 Oswald,sans-serif;color:var(--cream);text-align:center;opacity:0;transition:opacity .5s;pointer-events:none;width:max-content;max-width:90vw}
 #hint.on{opacity:1}
+#full .fs-out{display:none}#full[aria-pressed="true"] .fs-out{display:inline}#full[aria-pressed="true"] .fs-in{display:none}
+#fsTip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(86vw,380px);padding:18px 18px 14px;border-radius:10px;cursor:default;text-align:center;
+background:radial-gradient(ellipse at 50% 35%,#fbf0d6 0,#f3e3c3 60%,#e5cc9c 100%);color:#151004;box-shadow:inset 0 0 0 3px #151004,inset 0 0 0 7px #f3e3c3,inset 0 0 0 8.5px #151004,0 18px 50px rgba(0,0,0,.7)}
+#fsTip .ttl{font-size:32px;margin:0 0 8px}
+#fsTip p{margin:0 0 8px;font:500 15px/1.4 Oswald,sans-serif}
+#fsTip b{color:#962205;font-weight:600}
+#fsTip .share{display:inline-block;vertical-align:-3px;width:16px;height:16px}
+#fsTip button{margin-top:6px;padding:9px 22px;border-radius:999px;border:2px solid #151004;background:#e19a1b;font:600 15px/1 Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#151004}
 </style>
   <div class="swipe" aria-hidden="true">Touchez à droite ou à gauche pour tourner les pages</div>
   <div id="hint" role="status">Tournez votre téléphone pour voir les affiches en grand</div>
+  <div id="fsTip" role="dialog" aria-label="Plein écran" hidden>
+    <div class="ttl"><span>Plein écran</span></div>
+    <p id="fsText"></p>
+    <button id="fsClose">Compris</button>
+  </div>
 </div>
 
 <style>
@@ -292,16 +305,37 @@ let cur=0, started=false, finished=false, introTimer=0;
 function goTo(i,instant){ i=Math.max(0,Math.min(slides.length-1,i)); deck.scrollTo({left:i*deck.clientWidth,behavior:(instant||reduce)?'auto':'smooth'}); }
 P.prev.addEventListener('click',e=>{e.stopPropagation();goTo(cur-1)});
 P.next.addEventListener('click',e=>{e.stopPropagation();goTo(cur+1)});
-P.full.addEventListener('click',async e=>{ e.stopPropagation(); try{ document.fullscreenElement?await document.exitFullscreen():await root.requestFullscreen(); }catch(err){ P.full.hidden=true; } });
-if(!document.fullscreenEnabled) P.full.hidden=true;
+/* ---------- plein écran ----------
+   Android, iPad, ordinateur : vrai plein écran (automatique quand on lève le rideau, puis bouton pour entrer/sortir).
+   iPhone : Safari ne le permet pas aux pages web ; le bouton explique l'ajout à l'écran d'accueil (vrai plein écran). */
+const AUTO_FULLSCREEN=true;
+const canFS=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isApp=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function enterFS(){ try{ const r=root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen&&root.webkitRequestFullscreen(); r&&r.catch&&r.catch(()=>{}); }catch(e){} }
+function exitFS(){ try{ const r=document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen&&document.webkitExitFullscreen(); r&&r.catch&&r.catch(()=>{}); }catch(e){} }
+const syncFS=()=>P.full.setAttribute('aria-pressed',!!fsEl());
+document.addEventListener('fullscreenchange',syncFS); document.addEventListener('webkitfullscreenchange',syncFS);
+if(isApp) P.full.hidden=true;   // déjà en plein écran (application installée)
+const fsTip=$('#fsTip');
+function showTip(){
+  $('#fsText').innerHTML=isIOS
+    ? 'Sur iPhone, Safari ne permet pas aux sites de passer en plein écran.<br>Pour l\'avoir : touchez <b>Partager</b> <svg class="share" viewBox="0 0 24 24" fill="none" stroke="#962205" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> puis <b>« Sur l\'écran d\'accueil »</b>, et ouvrez la séance depuis l\'icône.<br>Sinon, tournez votre téléphone : l\'affiche prend toute la hauteur.'
+    : 'Votre navigateur ne permet pas le plein écran.<br>Tournez votre téléphone : l\'affiche prend toute la hauteur.';
+  fsTip.hidden=false; $('#fsClose').focus();
+}
+$('#fsClose').addEventListener('click',e=>{ e.stopPropagation(); fsTip.hidden=true; });
+fsTip.addEventListener('click',e=>e.stopPropagation());
+P.full.addEventListener('click',e=>{ e.stopPropagation(); unlock(); if(canFS){ fsEl()?exitFS():enterFS(); } else showTip(); });
 $('#bar').addEventListener('click',e=>e.stopPropagation());
 /* toucher à gauche = slide précédente, à droite = slide suivante (partout sur l'écran) */
 $('#stage').addEventListener('click',e=>{
-  if(!finished||e.target.closest('a,button,.ctrl')) return;
+  if(!finished||e.target.closest('a,button,.ctrl,#fsTip')) return;
   unlock(); goTo(e.clientX<innerWidth/2?cur-1:cur+1);
 });
 document.addEventListener('keydown',e=>{
-  if(!started){ if(e.key==='Enter'||e.key===' '){e.preventDefault();unlock();openCurtain(true)} return; }
+  if(!started){ if(e.key==='Enter'||e.key===' '){e.preventDefault();unlock();if(AUTO_FULLSCREEN&&canFS&&!isApp&&!fsEl()) enterFS();openCurtain(true)} return; }
   if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();goTo(cur+1)}
   else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();goTo(cur-1)}
   else if(e.key==='Home'){goTo(0)} else if(e.key==='End'){goTo(slides.length-1)}
@@ -417,7 +451,7 @@ function finishIntro(){
   const touch=matchMedia('(pointer: coarse)').matches;
   if(touch&&innerHeight>innerWidth&&!store.get('pb-hint')){ store.set('pb-hint','1'); const h=$('#hint'); h.classList.add('on'); setTimeout(()=>h.classList.remove('on'),4500); }
 }
-intro.addEventListener('click',e=>{ unlock(); if(e.target.id==='skip'){ e.stopPropagation(); started?finishIntro():openCurtain(false); return; } openCurtain(true); });
+intro.addEventListener('click',e=>{ unlock(); if(AUTO_FULLSCREEN&&canFS&&!isApp&&!fsEl()) enterFS(); if(e.target.id==='skip'){ e.stopPropagation(); started?finishIntro():openCurtain(false); return; } openCurtain(true); });
 /* application : fonctionne aussi hors connexion une fois ouverte une première fois */
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 }
