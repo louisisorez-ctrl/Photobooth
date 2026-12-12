@@ -1,6 +1,6 @@
 // Le Photobooth : mise en cache pour l'ouvrir même sans réseau (salons, mariages…)
 // Après une modification du site, changer le numéro de version ci-dessous.
-const VERSION='photobooth-v1';
+const VERSION='photobooth-v2';
 const FILES=[
 "./",
 "index.html",
@@ -25,6 +25,12 @@ const FILES=[
 "audio/projecteur_ambiance.mp3",
 "audio/rideau.mp3",
 "audio/silence.mp3",
+"img/lambrequin.webp",
+"img/logo-lanime.webp",
+"img/rideau-droit.webp",
+"img/rideau-gauche.webp",
+"img/sieges.webp",
+"img/velours-fond.webp",
 "fonts/eczar-800.woff2",
 "fonts/oswald-500.woff2",
 "fonts/oswald-600.woff2",
